@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KICKSYNC • Reseller Command Center</title>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css?v=20260801_FIREBASE_VAULT">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Cloud Firebase Web SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body class="dark-theme admin-body">
+
+    <!-- Nike-style Sub-Header Utility Bar -->
+    <div class="utility-bar">
+        <div class="container utility-container">
+            <div class="utility-left">
+                <a href="index.html"><i class="fa-solid fa-circle-nodes"></i> KicksSync Club</a>
+            </div>
+            <div class="utility-links">
+                <a href="index.html#browse">Find a Pair</a>
+                <span>|</span>
+                <a href="tracker.html" id="nav-tracker-link"><i class="fa-solid fa-location-dot"></i> Track Order</a>
+                <span>|</span>
+                <a href="admin.html" id="admin-portal-btn"><i class="fa-solid fa-lock"></i> Admin Portal</a>
+                <span>|</span>
+                <a href="#" id="admin-logout-btn" style="display: none;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="main-header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">KICKSYNC</a>
+            
+            <nav class="nav-links">
+                <a href="index.html#browse" class="nav-link">New & Featured aa</a>
+                <a href="index.html#browse" class="nav-link">Browse Sneakers</a>
+                <a href="tracker.html" class="nav-link">Track Orders</a>
+                <a href="admin.html" class="nav-link active">Reseller Portal</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- SECURE LOCK SCREEN / LOGIN PANEL -->
+    <div class="admin-login-page-wrapper" id="admin-login-page">
+        <div class="admin-login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-shield-halved login-shield-icon"></i>
+                <h2>Reseller Auth</h2>
+                <p>Please log in to access sneaker sales bookkeeping and analytics.</p>
+            </div>
+            <form id="admin-page-login-form" class="login-page-form">
+                <div class="form-group">
+                    <label for="admin-page-username">Username</label>
+                    <input type="text" id="admin-page-username" required placeholder="Enter Username">
+                </div>
+                <div class="form-group">
+                    <label for="admin-page-password">Password</label>
+                    <input type="password" id="admin-page-password" required placeholder="Enter Password">
+                </div>
+                <div class="admin-login-error" id="admin-page-login-error" style="display: none; color: #f87171; font-size: 13px; font-weight: 700; margin-bottom: 15px;">
+                    <i class="fa-solid fa-circle-exclamation"></i> Incorrect username or password.
+                </div>
+                <button type="submit" class="btn btn-nike-black btn-block">Authenticate Credentials</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN RESELLER DASHBOARD (HIDDEN UNTIL AUTHENTICATED) -->
+    <main class="admin-main" id="admin-dashboard-content" style="display: none;">
+        <div class="container">
+            <div class="admin-dashboard-hero">
+                <span class="section-tag">Control Center</span>
+                <h1>Reseller Command Center</h1>
+                <p>Manage store inventory, record manual sales, and track business revenue analytics in real-time.</p>
+                <div style="display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" class="btn btn-nike-black btn-xs" id="export-data-btn" style="background: #10b981; color: #fff; border: none; font-weight: 700; padding: 8px 14px;">
+                        <i class="fa-solid fa-file-export"></i> Export Lifetime Backup (.JSON)
+                    </button>
+                    <button type="button" class="btn btn-nike-black btn-xs" id="import-data-btn" style="background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); font-weight: 700; padding: 8px 14px;">
+                        <i class="fa-solid fa-file-import"></i> Restore Sales Data (.JSON)
+                    </button>
+                    <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                    <button type="button" class="btn btn-nike-black btn-xs" id="manual-refresh-db-btn" style="background: #3b82f6; color: #fff; border: none; font-weight: 700; padding: 8px 14px;">
+                        <i class="fa-solid fa-rotate"></i> Sync & Refresh Cloud Data
+                    </button>
+                    <span style="font-size: 11px; color: var(--text-secondary); margin-left: 4px;"><i class="fa-solid fa-shield-halved"></i> 100% Lifetime Permanent Vault Protected</span>
+                </div>
+            </div>
+
+            <!-- Business Analytics Row -->
+            <div class="admin-analytics-wrapper" style="margin-top: 20px;">
+                <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <span class="section-tag">Business Overview</span>
+                        <h2>Sales & Analytics</h2>
+                        <p>Real-time updates on sneaker orders, revenue, and net profit margins.</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <button type="button" class="btn btn-nike-black btn-xs" id="analytics-import-btn" style="background: #10b981; color: #fff; border: none; font-weight: 700; padding: 8px 14px;">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Import Sales Report (.JSON / .CSV)
+                        </button>
+                        <button type="button" class="btn btn-nike-black btn-xs" id="analytics-export-btn" style="background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); font-weight: 700; padding: 8px 14px;">
+                            <i class="fa-solid fa-download"></i> Save Sales Report Backup
+                        </button>
+                        <input type="file" id="import-sales-report-file" accept=".json,.csv" style="display: none;">
+                    </div>
+                </div>
+                
+                <!-- Metric Cards -->
+                <div class="analytics-metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="metric-info">
+                            <h4>Monthly Sales</h4>
+                            <h3 id="monthly-sales-val">₹0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon highlight"><i class="fa-solid fa-coins"></i></div>
+                        <div class="metric-info">
+                            <h4>Monthly Profit</h4>
+                            <h3 id="monthly-profit-val">₹0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div class="metric-info">
+                            <h4>Yearly Sales</h4>
+                            <h3 id="yearly-sales-val">₹0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon highlight"><i class="fa-solid fa-piggy-bank"></i></div>
+                        <div class="metric-info">
+                            <h4>Yearly Profit</h4>
+                            <h3 id="yearly-profit-val">₹0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fa-solid fa-trophy"></i></div>
+                        <div class="metric-info">
+                            <h4>Lifetime Sales</h4>
+                            <h3 id="lifetime-sales-val">₹0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon highlight"><i class="fa-solid fa-vault"></i></div>
+                        <div class="metric-info">
+                            <h4>Lifetime Profit</h4>
+                            <h3 id="lifetime-profit-val">₹0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Column Form and Inventory Layout -->
+            <div class="reseller-grid mt-4">
+                <!-- Upload Listing Form -->
+                <div class="upload-form-wrapper">
+                    <div class="dashboard-header">
+                        <span class="section-tag">Inventory Manager</span>
+                        <h2>Publish New Listing</h2>
+                        <p>Upload a new sneaker for sale in the public storefront.</p>
+                    </div>
+
+                    <form id="sneaker-upload-form" class="upload-form">
+                        <div class="form-group">
+                            <label>Sneaker Photo *</label>
+                            <div class="drop-zone" id="photo-drop-zone">
+                                <input type="file" id="sneaker-photo-input" accept="image/*" style="display: none;">
+                                <div class="drop-zone-prompt" id="drop-zone-prompt">
+                                    <i class="fa-solid fa-camera camera-icon"></i>
+                                    <span>Click or Drag Photo to Upload</span>
+                                    <p class="drop-zone-specs">Supports JPEG, PNG (Max 5MB)</p>
+                                </div>
+                                <div class="drop-zone-preview" id="drop-zone-preview" style="display: none;">
+                                    <img id="sneaker-preview-img" src="" alt="Sneaker Preview">
+                                    <button type="button" class="remove-preview-btn" id="remove-preview-btn">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sneaker-name">Sneaker Model Name *</label>
+                            <input type="text" id="sneaker-name" placeholder="e.g. Jordan 1 Retro High OG Chicago" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sneaker-brand">Brand *</label>
+                                <select id="sneaker-brand" required>
+                                    <option value="" disabled selected>Select Brand</option>
+                                    <option value="jordan">Jordan</option>
+                                    <option value="nike">Nike</option>
+                                    <option value="adidas">Adidas</option>
+                                    <option value="yeezy">Yeezy</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label style="margin-bottom: 8px; display: block;">Available Sizes (EU) *</label>
+                                <div class="sizes-checkbox-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; background-color: var(--bg-primary); padding: 12px; border: var(--border-width) solid var(--border-color);">
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="36"> 36</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="37"> 37</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="38"> 38</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="39"> 39</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="40" checked> 40</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="41" checked> 41</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="42" checked> 42</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="43" checked> 43</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="44" checked> 44</label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="sneaker-sizes" value="45" checked> 45</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sneaker-buying-price">Buying / Cost Price (INR) * <span style="font-size: 10px; color: #10b981; font-weight: 700;">(Reseller Admin Only)</span></label>
+                                <input type="number" id="sneaker-buying-price" placeholder="e.g. 12000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sneaker-price">Selling Price (INR) * <span style="font-size: 10px; color: var(--text-secondary);">(Public Price)</span></label>
+                                <input type="number" id="sneaker-price" placeholder="e.g. 18500" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sneaker-condition">Condition *</label>
+                                <select id="sneaker-condition" required>
+                                    <option value="New">New</option>
+                                    <option value="VNDS">VNDS (Very Near Deadstock)</option>
+                                    <option value="Used">Used</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-nike-black btn-block">Publish Listing</button>
+                    </form>
+                </div>
+
+                <!-- Reseller Listings Management Dashboard -->
+                <div class="dashboard-wrapper">
+                    <div class="dashboard-header">
+                        <span class="section-tag">Active Inventory</span>
+                        <h2>Manage Store Listings</h2>
+                        <p>Search, edit cost/selling prices, or remove listings from the active feed.</p>
+                    </div>
+
+                    <!-- Admin Inventory Product Search & Filter Bar -->
+                    <div class="admin-inventory-search-bar" style="margin-bottom: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px; position: relative;">
+                            <input type="text" id="admin-product-search-input" placeholder="Search listed products by name, brand, size..." style="width: 100%; padding: 8px 12px 8px 32px; border: var(--border-width) solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); border-radius: 4px; font-size: 13px;">
+                            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 12px;"></i>
+                        </div>
+                        <select id="admin-product-brand-filter" style="padding: 8px 12px; border: var(--border-width) solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); border-radius: 4px; font-size: 13px; font-weight: 700;">
+                            <option value="all">All Brands</option>
+                            <option value="jordan">Jordan</option>
+                            <option value="nike">Nike</option>
+                            <option value="adidas">Adidas</option>
+                            <option value="yeezy">Yeezy</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="dashboard-list" id="seller-dashboard-list">
+                        <!-- Dashboard listing items added dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Order Entry Form Wrapper -->
+            <div class="manual-order-entry-wrapper mt-4">
+                <div class="dashboard-header-inline">
+                    <h3>Record Manual Sale (WhatsApp / Instagram / In-Person)</h3>
+                </div>
+                <form id="manual-order-form" class="manual-order-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manual-sneaker-name">Sneaker Model Name *</label>
+                            <input type="text" id="manual-sneaker-name" placeholder="e.g. Dunk Low 'Panda'" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="manual-sneaker-size">Size (EU) *</label>
+                            <select id="manual-sneaker-size" required>
+                                <option value="" disabled selected>Select EU Size</option>
+                                <option value="36">36</option>
+                                <option value="37">37</option>
+                                <option value="38">38</option>
+                                <option value="39">39</option>
+                                <option value="40">40</option>
+                                <option value="41">41</option>
+                                <option value="42">42</option>
+                                <option value="43">43</option>
+                                <option value="44">44</option>
+                                <option value="45">45</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manual-customer-name">Customer Name *</label>
+                            <input type="text" id="manual-customer-name" placeholder="e.g. Fasil Ahmed" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="manual-customer-phone">Customer Phone Number *</label>
+                            <input type="tel" id="manual-customer-phone" placeholder="e.g. +91 98765 43210" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manual-delivered-place">Delivered Place / Address *</label>
+                            <input type="text" id="manual-delivered-place" placeholder="e.g. Bandra West, Mumbai" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="manual-order-status">Order Status *</label>
+                            <select id="manual-order-status" required>
+                                <option value="delivered" selected>Delivered</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="processing">Paid (Processing)</option>
+                                <option value="authenticated">Legit Verified</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manual-sale-price">Sale Price (INR) *</label>
+                            <input type="number" id="manual-sale-price" placeholder="12000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="manual-profit">Net Profit (INR) *</label>
+                            <input type="number" id="manual-profit" placeholder="1800" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manual-sale-date">Sale Date *</label>
+                            <input type="date" id="manual-sale-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="manual-delivered-date">Delivered Date *</label>
+                            <input type="date" id="manual-delivered-date">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-nike-black btn-block">Record Manual Sale</button>
+                </form>
+            </div>
+
+            <!-- Customer Orders Manager -->
+            <div class="admin-analytics-wrapper mt-4 mb-5">
+                <div class="admin-orders-wrapper" style="border-top: none; padding-top: 0;">
+                    <div class="dashboard-header-inline">
+                        <h3>Received Customer Orders</h3>
+                        <span class="badge badge-nike-black" id="admin-orders-count">0 Orders</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-orders-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Placed Date</th>
+                                    <th>Delivered Date</th>
+                                    <th>Customer</th>
+                                    <th>Delivered Place</th>
+                                    <th>Sneaker</th>
+                                    <th>Sale Price</th>
+                                    <th>Est. Profit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-list">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sneaker Edit Modal -->
+    <div class="edit-modal-backdrop" id="edit-modal-backdrop"></div>
+    <div class="edit-modal-wrapper" id="edit-modal">
+        <div class="edit-modal-content">
+            <div class="edit-modal-header">
+                <h3>Modify Listing Details</h3>
+                <button type="button" class="close-edit-modal-btn" id="close-edit-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="edit-modal-body">
+                <form id="sneaker-edit-form" class="edit-form">
+                    <input type="hidden" id="edit-sneaker-id">
+                    <div class="form-group">
+                        <label for="edit-sneaker-name">Sneaker Model Name *</label>
+                        <input type="text" id="edit-sneaker-name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label style="margin-bottom: 8px; display: block;">Available Sizes (EU) *</label>
+                            <div class="sizes-checkbox-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; background-color: var(--bg-primary); padding: 12px; border: var(--border-width) solid var(--border-color);">
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="36"> 36</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="37"> 37</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="38"> 38</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="39"> 39</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="40"> 40</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="41"> 41</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="42"> 42</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="43"> 43</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="44"> 44</label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px;"><input type="checkbox" name="edit-sneaker-sizes" value="45"> 45</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-sneaker-buying-price">Buying / Cost Price (INR) * <span style="font-size: 10px; color: #10b981; font-weight: 700;">(Admin Only)</span></label>
+                            <input type="number" id="edit-sneaker-buying-price" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-sneaker-price">Selling Price (INR) *</label>
+                            <input type="number" id="edit-sneaker-price" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-sneaker-condition">Condition *</label>
+                        <select id="edit-sneaker-condition" required>
+                            <option value="New">New</option>
+                            <option value="VNDS">VNDS (Very Near Deadstock)</option>
+                            <option value="Used">Used</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-nike-black btn-block">Apply Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Order Edit Modal -->
+    <div class="edit-modal-backdrop" id="edit-order-modal-backdrop"></div>
+    <div class="edit-modal-wrapper" id="edit-order-modal">
+        <div class="edit-modal-content">
+            <div class="edit-modal-header">
+                <h3>Edit Saved Sales Order</h3>
+                <button type="button" class="close-edit-modal-btn" id="close-edit-order-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="edit-modal-body">
+                <form id="order-edit-form" class="edit-form">
+                    <input type="hidden" id="edit-order-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-order-customer-name">Customer Name *</label>
+                            <input type="text" id="edit-order-customer-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-order-customer-phone">Customer Phone Number *</label>
+                            <input type="tel" id="edit-order-customer-phone" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-order-delivered-place">Delivered Place / Location *</label>
+                        <input type="text" id="edit-order-delivered-place" placeholder="e.g. Bandra West, Mumbai" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-order-sneaker-name">Sneaker Model Name *</label>
+                            <input type="text" id="edit-order-sneaker-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-order-sneaker-size">Size (EU) *</label>
+                            <select id="edit-order-sneaker-size" required>
+                                <option value="36">36</option>
+                                <option value="37">37</option>
+                                <option value="38">38</option>
+                                <option value="39">39</option>
+                                <option value="40">40</option>
+                                <option value="41">41</option>
+                                <option value="42">42</option>
+                                <option value="43">43</option>
+                                <option value="44">44</option>
+                                <option value="45">45</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-order-sale-price">Sale Price (INR) *</label>
+                            <input type="number" id="edit-order-sale-price" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-order-profit">Net Profit (INR) *</label>
+                            <input type="number" id="edit-order-profit" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-order-sale-date">Sale Date *</label>
+                            <input type="date" id="edit-order-sale-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-order-delivered-date">Delivered Date</label>
+                            <input type="date" id="edit-order-delivered-date">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-order-status">Order Status *</label>
+                        <select id="edit-order-status" required>
+                            <option value="processing">Paid (Processing)</option>
+                            <option value="authenticated">Legit Verified</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-nike-black btn-block">Save Order Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Source -->
+    <script src="admin.js?v=20260801_FIREBASE_VAULT"></script>
+</body>
+</html>

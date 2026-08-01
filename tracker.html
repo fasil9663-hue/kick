@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KICKSYNC • Active Legit & Shipment Tracker</title>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css?v=20260801_FIREBASE_VAULT">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Cloud Firebase Web SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body class="dark-theme tracker-body">
+
+    <!-- Nike-style Sub-Header Utility Bar -->
+    <div class="utility-bar">
+        <div class="container utility-container">
+            <div class="utility-left">
+                <a href="index.html"><i class="fa-solid fa-circle-nodes"></i> KicksSync Club</a>
+            </div>
+            <div class="utility-links">
+                <a href="index.html#browse">Find a Pair</a>
+                <span>|</span>
+                <a href="tracker.html" id="nav-tracker-link"><i class="fa-solid fa-location-dot"></i> Track Order</a>
+                <span>|</span>
+                <a href="admin.html" id="admin-portal-btn"><i class="fa-solid fa-lock"></i> Admin Portal</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="main-header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">KICKSYNC</a>
+            
+            <nav class="nav-links">
+                <a href="index.html#browse" class="nav-link">New & Featured</a>
+                <a href="index.html#browse" class="nav-link">Browse Sneakers</a>
+                <a href="tracker.html" class="nav-link active">Track Orders</a>
+                <a href="admin.html" class="nav-link">Reseller Portal</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Tracker View -->
+    <main class="tracker-main">
+        <div class="container">
+            <div class="tracker-hero">
+                <span class="section-tag">Logistics Tracking</span>
+                <h1>Track Your Footwear Purchase</h1>
+                <p>Monitor real-time legitimacy authentication and shipping progress milestones.</p>
+            </div>
+
+            <!-- Tracker Search Box -->
+            <div class="tracker-search-wrapper">
+                <h3>Search by Order ID</h3>
+                <div class="tracker-search-bar">
+                    <i class="fa-solid fa-receipt tracker-search-icon"></i>
+                    <input type="text" id="tracker-order-input" placeholder="Enter Order ID (e.g. KS-3829-X5)" required>
+                    <button id="tracker-search-btn" class="btn btn-nike-black">Locate Order</button>
+                </div>
+                <div id="tracker-error-msg" style="display: none; color: #f87171; font-size: 13px; font-weight: 700; margin-top: 10px;">
+                    <i class="fa-solid fa-circle-exclamation"></i> Order ID not found. Please verify spelling.
+                </div>
+            </div>
+
+            <!-- Selected Order Tracker Progress Card -->
+            <div id="active-tracker-card-container">
+                <!-- Appended dynamically when found -->
+            </div>
+
+            <!-- Recent Local Purchases list -->
+            <div class="tracker-recents-wrapper" id="tracker-recents-wrapper">
+                <div class="dashboard-header-inline">
+                    <h3>Recent Purchases on this Device</h3>
+                </div>
+                <div class="orders-container" id="orders-container">
+                    <!-- Loaded dynamically from localStorage cache -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script Source -->
+    <script src="tracker.js?v=20260801_FIREBASE_VAULT"></script>
+</body>
+</html>

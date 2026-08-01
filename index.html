@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KICKSYNC - Sneaker Marketplace</title>
+    <!-- Google Fonts: Space Grotesk & Lexend -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css?v=20260801_FIREBASE_VAULT">
+    <!-- Google Cloud Firebase Web SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <!-- Nike-style Sub-Header Utility Bar -->
+    <div class="utility-bar">
+        <div class="container utility-container">
+            <div class="utility-left">
+                <a href="#"><i class="fa-solid fa-circle-nodes"></i> KicksSync Club</a>
+            </div>
+            <div class="utility-links">
+                <a href="#browse">Find a Pair</a>
+                <span>|</span>
+                <a href="tracker.html" id="nav-tracker-link"><i class="fa-solid fa-location-dot"></i> Track Order</a>
+                <span>|</span>
+                <a href="admin.html" id="admin-portal-btn"><i class="fa-solid fa-lock"></i> Admin Portal</a>
+                <span>|</span>
+                <a href="#reviews">Help</a>
+                <span>|</span>
+                <a href="#">Join Us</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="main-header">
+        <div class="container header-container">
+            <button class="menu-toggle-btn" id="mobile-menu-toggle" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="#" class="logo">KICKSYNC</a>
+            
+            <nav class="nav-links">
+                <a href="#browse" class="nav-link">New & Featured</a>
+                <a href="#browse" class="nav-link">Browse Sneakers</a>
+                <a href="admin.html" class="nav-link" id="nav-sell-link">Reseller Portal</a>
+                <a href="#reviews" class="nav-link">Reviews</a>
+            </nav>
+
+            <div class="header-actions">
+                <!-- Nike-style capsule search bar -->
+                <div class="header-search">
+                    <i class="fa-solid fa-magnifying-glass search-field-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search sneakers..." style="padding-right: 40px;">
+                    <button id="visual-search-btn" class="visual-search-btn" title="Search by Photo"><i class="fa-solid fa-camera"></i></button>
+                </div>
+                <button class="icon-action-btn" id="cart-toggle" aria-label="Open Shopping Bag">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-badge" id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Nike-style Full Width Hero Banner -->
+        <section class="hero-section">
+            <div class="hero-banner-container">
+                <img src="assets/hero_poster.jpg" alt="KicksSync Hero Collection" class="hero-banner-img">
+                <div class="hero-overlay"></div>
+                <div class="hero-text-content">
+                    <span class="hero-tag">AUTHENTIC STREETWEAR</span>
+                    <h1>KICKSYNC PROTOCOL</h1>
+                    <p>Experience the absolute standard in sneaker reselling. Verified authentic. Insured delivery. Guaranteed legitimacy.</p>
+                    <div class="hero-cta-group">
+                        <a href="#browse" class="btn btn-nike-black">Shop Collection</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category & Marketplace Browse Section -->
+        <section id="browse" class="marketplace-section">
+            <div class="container">
+                <div class="marketplace-controls">
+                    <h2>Browse Sneakers</h2>
+                    <!-- Brand Filters -->
+                    <div class="filter-chips">
+                        <button class="filter-chip active" data-category="all">All Brands</button>
+                        <button class="filter-chip" data-category="jordan">Jordan</button>
+                        <button class="filter-chip" data-category="nike">Nike</button>
+                        <button class="filter-chip" data-category="adidas">Adidas</button>
+                        <button class="filter-chip" data-category="yeezy">Yeezy</button>
+                    </div>
+                </div>
+
+                <!-- Product Grid (Nike Style: border-free cards) -->
+                <div class="products-grid" id="products-grid">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+        </section>
+        <!-- Community Reviews Section -->
+        <section id="reviews" class="reviews-section">
+            <div class="container">
+                <div class="section-divider"></div>
+                <div class="reviews-layout">
+                    <!-- Reviews list -->
+                    <div class="reviews-list-container">
+                        <h2>Community Reviews</h2>
+                        <div class="reviews-grid" id="reviews-list">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Review Form -->
+                    <div class="review-form-wrapper">
+                        <h3>Write A Review</h3>
+                        <form id="review-form">
+                            <div class="form-group">
+                                <label for="review-name">Name</label>
+                                <input type="text" id="review-name" placeholder="John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Rating</label>
+                                <div class="rating-stars" id="rating-stars-input">
+                                    <i class="fa-regular fa-star star-input-btn" data-value="1"></i>
+                                    <i class="fa-regular fa-star star-input-btn" data-value="2"></i>
+                                    <i class="fa-regular fa-star star-input-btn" data-value="3"></i>
+                                    <i class="fa-regular fa-star star-input-btn" data-value="4"></i>
+                                    <i class="fa-regular fa-star star-input-btn" data-value="5"></i>
+                                </div>
+                                <input type="hidden" id="review-rating" value="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="review-comment">Review Description</label>
+                                <textarea id="review-comment" rows="4" placeholder="Tell us about your experience..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-nike-black btn-block">Post Review</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Shopping Bag Slide-out Drawer -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-drawer-header">
+            <h3>Shopping Bag (<span id="cart-drawer-count">0</span>)</h3>
+            <button class="close-cart-btn" id="close-cart" aria-label="Close Shopping Bag">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="cart-drawer-items" id="cart-drawer-items">
+            <!-- Items added dynamically -->
+        </div>
+
+        <div class="cart-drawer-footer">
+            <div class="cart-total-row">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">₹0.00</span>
+            </div>
+            <div class="cart-total-row">
+                <span>Verification & Shipping</span>
+                <span class="free-badge">FREE</span>
+            </div>
+            <div class="cart-total-divider"></div>
+            <div class="cart-total-row grand-total">
+                <span>Total</span>
+                <span id="cart-total">₹0.00</span>
+            </div>
+            <button class="btn btn-nike-black btn-block" id="checkout-btn" disabled>Member Checkout</button>
+        </div>
+    </div>
+    <div class="cart-backdrop" id="cart-backdrop"></div>
+
+    <!-- Secure Checkout/Payment Modal (Nike Style with Card & UPI tabs) -->
+    <div class="payment-modal" id="payment-modal">
+        <div class="payment-modal-header">
+            <h3>Secure Checkout</h3>
+            <button class="close-payment-btn" id="close-payment" aria-label="Close Checkout">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <div class="payment-modal-body">
+            <!-- Step Indicators -->
+            <div class="checkout-steps">
+                <div class="step active" id="step-billing">1. Delivery & Pay</div>
+                <div class="step" id="step-processing">2. Processing</div>
+                <div class="step" id="step-success">3. Order Receipt</div>
+            </div>
+
+            <!-- Page 1: Delivery info and Payment Selection -->
+            <div class="checkout-page active" id="checkout-page-form">
+                <div class="checkout-grid">
+                    <div class="checkout-form-container">
+                        <form id="payment-form">
+                            <h4>Delivery Address</h4>
+                            <div class="form-group">
+                                <label for="cust-name">Full Name</label>
+                                <input type="text" id="cust-name" placeholder="John Doe" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cust-email">Email Address</label>
+                                    <input type="email" id="cust-email" placeholder="johndoe@example.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cust-phone">Phone Number</label>
+                                    <input type="tel" id="cust-phone" placeholder="9876543210" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="cust-address">Street Address</label>
+                                <input type="text" id="cust-address" placeholder="102 Hype Street, Sector 4" required>
+                            </div>
+
+                            <!-- Payment Method Tabs -->
+                            <h4 class="mt-4">Select Payment Method</h4>
+                            <div class="payment-tabs">
+                                <button type="button" class="payment-tab-btn active" data-tab="card">
+                                    <i class="fa-solid fa-credit-card"></i> Credit / Debit Card
+                                </button>
+                                <button type="button" class="payment-tab-btn" data-tab="upi">
+                                    <i class="fa-solid fa-qrcode"></i> UPI Payment (India)
+                                </button>
+                            </div>
+
+                            <!-- TAB CONTENT 1: CREDIT CARD -->
+                            <div class="payment-tab-content active" id="tab-content-card">
+                                <div class="form-group">
+                                    <label for="card-num-input">Card Number</label>
+                                    <input type="text" id="card-num-input" placeholder="4111 2222 3333 4444" maxlength="19">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="card-exp-input">Expiry Date</label>
+                                        <input type="text" id="card-exp-input" placeholder="MM/YY" maxlength="5">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="card-cvv-input">CVV</label>
+                                        <input type="password" id="card-cvv-input" placeholder="***" maxlength="4">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB CONTENT 2: UPI PAYMENT -->
+                            <div class="payment-tab-content" id="tab-content-upi">
+                                <p class="upi-info-text">Pay instantly via any UPI App or scan the generated QR Code.</p>
+                                
+                                <div class="upi-app-grid">
+                                    <button type="button" class="upi-app-btn" data-app="gpay">
+                                        <img src="https://img.icons8.com/color/48/google-pay.png" alt="Google Pay" width="24" height="24">
+                                        <span>GPay</span>
+                                    </button>
+                                    <button type="button" class="upi-app-btn" data-app="phonepe">
+                                        <i class="fa-solid fa-wallet" style="color: #5f259f;"></i>
+                                        <span>PhonePe</span>
+                                    </button>
+                                    <button type="button" class="upi-app-btn" data-app="paytm">
+                                        <i class="fa-solid fa-mobile-screen" style="color: #00b9f5;"></i>
+                                        <span>Paytm</span>
+                                    </button>
+                                </div>
+
+                                <div class="form-group mt-2">
+                                    <label for="upi-id-input">Enter UPI ID</label>
+                                    <div class="upi-input-row">
+                                        <input type="text" id="upi-id-input" placeholder="e.g. mobile@okaxis">
+                                        <button type="button" class="btn btn-nike-black btn-sm" id="verify-upi-btn">Verify</button>
+                                    </div>
+                                    <span class="upi-validation-msg" id="upi-validation-msg"></span>
+                                </div>
+
+                                <!-- QR Code Scanner display -->
+                                <div class="upi-qr-wrapper">
+                                    <div class="qr-box">
+                                        <!-- Simulated QR Code placeholder -->
+                                        <div class="qr-graphics" id="upi-qr-graphics">
+                                            <div class="qr-corner top-left"></div>
+                                            <div class="qr-corner top-right"></div>
+                                            <div class="qr-corner bottom-left"></div>
+                                            <div class="qr-corner bottom-right"></div>
+                                            <div class="qr-center-logo">KS</div>
+                                            <!-- Standard matrix representation placeholder -->
+                                            <div class="qr-pixels-mock"></div>
+                                        </div>
+                                    </div>
+                                    <div class="qr-details">
+                                        <h5>Scan QR to Pay</h5>
+                                        <p>Open GPay, PhonePe, Paytm, or BHIM and scan this secure QR code.</p>
+                                        <strong id="qr-price-display">₹0.00</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-nike-black btn-block mt-4" id="submit-payment-btn">
+                                Place Order <span id="payment-total-btn">₹0.00</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Sidebar Panel: Visual Card Simulator & Summary -->
+                    <div class="card-simulator-container">
+                        <!-- Card visual (Only visible when Card tab is active) -->
+                        <div class="card-visual-wrapper" id="visual-card-wrapper">
+                            <div class="card-visual" id="card-visual">
+                                <div class="card-front">
+                                    <div class="card-chip-row">
+                                        <div class="card-chip"></div>
+                                        <i class="fa-brands fa-cc-visa card-brand-icon"></i>
+                                    </div>
+                                    <div class="card-number-display" id="card-number-display">•••• •••• •••• ••••</div>
+                                    <div class="card-footer-row">
+                                        <div class="card-holder-display">
+                                            <span class="card-label">CARDHOLDER</span>
+                                            <div id="card-name-display">JOHN DOE</div>
+                                        </div>
+                                        <div class="card-expiry-display">
+                                            <span class="card-label">EXPIRES</span>
+                                            <div id="card-exp-display">MM/YY</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-back">
+                                    <div class="card-magstripe"></div>
+                                    <div class="card-signature-row">
+                                        <div class="card-signature"></div>
+                                        <div class="card-cvv-display" id="card-cvv-display">***</div>
+                                    </div>
+                                    <div class="card-back-info">
+                                        Simulated card processed securely. No actual funds are charged.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="cart-summary-box">
+                            <h5>Order Summary</h5>
+                            <div class="summary-items" id="summary-items-list">
+                                <!-- Appended dynamically -->
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-total">
+                                <span>Total (Incl. Shipping)</span>
+                                <span id="summary-grand-total">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2: Secure Checkout Processing Animation -->
+            <div class="checkout-page" id="checkout-page-processing">
+                <div class="processing-content">
+                    <div class="loader-ripple">
+                        <div></div>
+                        <div></div>
+                    </div>
+                    <h3 id="processing-title">Securing Connection</h3>
+                    <p id="processing-status">Authorizing purchase with server safety checks...</p>
+                    <p class="verification-subtext">Do not close this window, wait for redirect.</p>
+                </div>
+            </div>
+
+            <!-- Page 3: Checkout Success State -->
+            <div class="checkout-page" id="checkout-page-success">
+                <div class="success-content">
+                    <div class="success-checkmark">
+                        <div class="check-icon">
+                            <span class="icon-line line-tip"></span>
+                            <span class="icon-line line-long"></span>
+                            <div class="icon-circle"></div>
+                            <div class="icon-fix"></div>
+                        </div>
+                    </div>
+                    <h2>Order Confirmed!</h2>
+                    <p>Thank you for shopping on KICKSYNC. Your payment is verified.</p>
+                    <div class="order-number-box">
+                        <span>ORDER RECEIPT ID:</span>
+                        <strong id="success-order-id">KS-9821-X9</strong>
+                    </div>
+                    <div class="success-next-steps">
+                        <h4>Next Verification Steps</h4>
+                        <ul>
+                            <li><i class="fa-solid fa-circle-check"></i> Seller ships sneaker within 48 hours.</li>
+                            <li><i class="fa-solid fa-circle-check"></i> In-house team runs 24-point legit verification.</li>
+                            <li><i class="fa-solid fa-circle-check"></i> Authenticated pair shipped directly to your door.</li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-nike-black btn-block" id="success-done-btn">Back to Marketplace</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="payment-backdrop" id="payment-backdrop"></div>
+
+    <!-- Google Lens-Style Visual Search (KicksScan) Modal -->
+    <div class="scanner-modal" id="scanner-modal">
+        <div class="edit-modal-header" style="border-bottom: none; padding: 20px 25px 10px 25px;">
+            <h3>KicksScan Photo Search</h3>
+            <button class="close-edit-modal" id="close-scanner-modal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="scanner-viewport-wrapper">
+            <video class="scanner-video-feed" id="scanner-video" autoplay playsinline style="display: none;"></video>
+            <img class="scanner-preview-img-el" id="scanner-preview-img" style="display: none;">
+            <div class="scanner-laser" id="scanner-laser"></div>
+            <div class="scanner-overlay-grid"></div>
+            <div class="scanner-corner tl"></div>
+            <div class="scanner-corner tr"></div>
+            <div class="scanner-corner bl"></div>
+            <div class="scanner-corner br"></div>
+            <div class="scanner-status-text" id="scanner-status">Analyzing Image...</div>
+            <div class="scanner-placeholder-prompt" id="scanner-placeholder-prompt" style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                <i class="fa-solid fa-camera" style="font-size: 40px; color: var(--text-muted); margin-bottom: 12px;"></i>
+                <p>Upload a footwear photo to search matches.</p>
+            </div>
+        </div>
+        <div class="scanner-body">
+            <p class="scanner-prompt-text">Upload any sneaker or footwear photo. KicksScan analyses colors and patterns to match items in our live catalog instantly.</p>
+            <div class="scanner-actions-row">
+                <input type="file" id="scanner-upload-input" accept="image/*" style="display: none;">
+                <button class="btn btn-nike-white btn-block" id="scanner-upload-btn"><i class="fa-solid fa-file-image"></i> Choose Photo</button>
+                <button class="btn btn-nike-black btn-block" id="scanner-camera-btn" style="display: none;"><i class="fa-solid fa-circle-dot"></i> Capture Scan</button>
+            </div>
+        </div>
+    </div>
+    <div class="scanner-modal-backdrop" id="scanner-modal-backdrop"></div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-menu-drawer" id="mobile-menu-drawer">
+        <div class="mobile-menu-header">
+            <span class="logo">KICKSYNC</span>
+            <button class="close-menu-btn" id="close-mobile-menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <nav class="mobile-menu-nav">
+            <a href="#browse" class="mobile-menu-link">New & Featured</a>
+            <a href="#browse" class="mobile-menu-link">Browse Sneakers</a>
+            <a href="tracker.html" class="mobile-menu-link"><i class="fa-solid fa-location-dot"></i> Track Order</a>
+            <a href="admin.html" class="mobile-menu-link" id="mobile-nav-sell-link">Reseller Portal</a>
+            <a href="#reviews" class="mobile-menu-link">Reviews</a>
+        </nav>
+    </div>
+    <div class="mobile-menu-backdrop" id="mobile-menu-backdrop"></div>
+
+    <!-- Footer Section -->
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-col brand-col">
+                <h3 class="logo">KICKSYNC</h3>
+                <p>The marketplace for verified sneaker traders. Buy, sell, and manage product catalog listings seamlessly.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Find Sneakers</h4>
+                <ul>
+                    <li><a href="#browse">Jordan Collection</a></li>
+                    <li><a href="#browse">Nike Air Series</a></li>
+                    <li><a href="#browse">Adidas Boost</a></li>
+                    <li><a href="#browse">Yeezy Trainers</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Selling & Rules</h4>
+                <ul>
+                    <li><a href="#sell">List Sneaker</a></li>
+                    <li><a href="#sell">Seller Requirements</a></li>
+                    <li><a href="#">Legit Check Protocol</a></li>
+                    <li><a href="#">Fees & Structure</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer Help</h4>
+                <ul>
+                    <li><a href="#">Order Tracking</a></li>
+                    <li><a href="#">UPI Refund Policy</a></li>
+                    <li><a href="#">Buyer Protection</a></li>
+                    <li><a href="#">Contact Support</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 KICKSYNC. Verified Authentic e-commerce platform. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="app.js?v=20260801_FIREBASE_VAULT"></script>
+</body>
+</html>
